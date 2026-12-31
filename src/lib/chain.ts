@@ -13,7 +13,7 @@ const alchemyRpc = alchemyKey
 
 const fallbackRpc = isTestnet
   ? "https://ethereum-sepolia-rpc.publicnode.com"
-  : "https://eth.llamarpc.com";
+  : "https://ethereum-rpc.publicnode.com"; // keyless fallback (eth.llamarpc.com stopped responding)
 
 export const rpcUrl = alchemyRpc || fallbackRpc;
 

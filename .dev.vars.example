@@ -1,0 +1,4 @@
+# Local `wrangler dev` / `npm run cf:preview` runtime vars (copy to .dev.vars).
+# The Cloudflare deployment needs NO secrets. NEXT_PUBLIC_* values must be
+# present at BUILD time (shell env or .env.production.local), not here.
+NEXTJS_ENV=production

@@ -1,0 +1,24 @@
+// Cloudflare Workers config for toki (built with @opennextjs/cloudflare).
+// Docs: https://opennext.js.org/cloudflare/get-started
+//
+// Deploys go to the workers.dev preview URL only. The production hostname is
+// attached separately (Workers → Settings → Domains & Routes) at cut-over time,
+// so running `npm run cf:deploy` can never take over the live domain by itself.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "toki",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": {
+    "enabled": true
+  }
+  // No runtime vars or secrets are required. NEXT_PUBLIC_* values are baked in
+  // at build time (`npm run cf:build`) — see README "Environment variables".
+}
