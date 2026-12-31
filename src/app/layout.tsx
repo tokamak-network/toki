@@ -7,7 +7,7 @@
 
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import dynamic from "next/dynamic";
+import { TokiChat, NetworkGuard, AchievementToast, AnalyticsTracker } from "@/components/layout/ClientOnlyWidgets";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -21,10 +21,6 @@ import { OrganizationJsonLd, WebApplicationJsonLd } from "@/components/seo/JsonL
 import { SITE_URL, SITE_NAME } from "@/constants/seo";
 import "./globals.css";
 
-const TokiChat = dynamic(() => import("@/components/chat/TokiChat"), { ssr: false });
-const NetworkGuard = dynamic(() => import("@/components/layout/NetworkGuard"), { ssr: false });
-const AchievementToast = dynamic(() => import("@/components/achievements/AchievementToast"), { ssr: false });
-const AnalyticsTracker = dynamic(() => import("@/components/analytics/AnalyticsTracker"), { ssr: false });
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -169,8 +165,14 @@ export default function RootLayout({
             </PrivyClientProvider>
           </AudioProvider>
         </LanguageProvider>
-        <Analytics />
-        <SpeedInsights />
+        {/* Vercel Web Analytics / Speed Insights only work on Vercel deployments
+            (they load /_vercel/* scripts). Skip them elsewhere (e.g. Cloudflare). */}
+        {process.env.VERCEL === "1" && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
       </body>
     </html>
   );

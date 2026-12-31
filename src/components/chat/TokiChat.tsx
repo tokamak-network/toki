@@ -659,7 +659,7 @@ function ChatWindow({
   });
 
   // ── Chat action handler (for inline buttons)
-  const handleChatActionRef = useRef<(actionId: string, params?: Record<string, string>) => void>();
+  const handleChatActionRef = useRef<((actionId: string, params?: Record<string, string>) => void) | undefined>(undefined);
   handleChatActionRef.current = async (actionId: string, params?: Record<string, string>) => {
     switch (actionId) {
       case "privy-login":
@@ -733,7 +733,7 @@ function ChatWindow({
   }, []);
 
   // ── handleFreeText via ref (avoids stale closure)
-  const handleFreeTextRef = useRef<(input: string) => Promise<void>>();
+  const handleFreeTextRef = useRef<((input: string) => Promise<void>) | undefined>(undefined);
   handleFreeTextRef.current = async (input: string) => {
     // Transition to chat on first interaction
     if (mode === "vn") transitionToChat();
