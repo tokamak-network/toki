@@ -21,6 +21,7 @@ import { useChatStakingFlow, type FlowMessage } from "@/hooks/useChatStakingFlow
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { useEip7702 } from "@/hooks/useEip7702";
 import { useSessionKey } from "@/hooks/useSessionKey";
+import { FEATURES } from "@/lib/features";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { formatUnits } from "viem";
 import { publicClient } from "@/lib/chain";
@@ -798,7 +799,11 @@ function ChatWindow({
       }
     }
 
-    // 3) AI
+    // 3) AI — switched off (src/lib/features.ts): answer locally, no request.
+    if (!FEATURES.aiChat) {
+      addTokiMessage(t.serviceNotice.aiChatReply, "shy", MAINTENANCE_CHOICES);
+      return;
+    }
     setAiLoading(true);
     try {
       const res = await fetch("/api/chat", {

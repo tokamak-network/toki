@@ -1,3 +1,5 @@
+import { FEATURES } from "@/lib/features";
+
 // Lightweight GA4 event helper. No-op when gtag is not loaded
 // (e.g. NEXT_PUBLIC_GA_ID not set, or during SSR).
 
@@ -94,7 +96,11 @@ export function track(event: AnalyticsEvent, opts: TrackOptions = {}): void {
 
   const body = JSON.stringify(payload);
   try {
-    if (navigator.sendBeacon) {
+    // First-party event store is switched off (src/lib/features.ts) — skip the
+    // network call entirely; GA4 mirroring below still runs.
+    if (!FEATURES.analytics) {
+      /* no-op */
+    } else if (navigator.sendBeacon) {
       navigator.sendBeacon(TRACK_URL, new Blob([body], { type: "application/json" }));
     } else {
       void fetch(TRACK_URL, {

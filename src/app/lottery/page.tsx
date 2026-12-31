@@ -5,13 +5,16 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import CardNumberInput from "@/components/lottery/CardNumberInput";
 import { useTranslation } from "@/components/providers/LanguageProvider";
+import { FEATURES } from "@/lib/features";
 
 /**
  * Lottery landing page — fixed QR code leads here.
  * User enters card number from the physical scratch card.
  * Spring / cherry-blossom theme to match the physical card design.
  */
-const isPaused = process.env.NEXT_PUBLIC_LOTTERY_PAUSED === "true";
+// Ended (src/lib/features.ts) takes precedence over the temporary pause flag.
+const isEnded = !FEATURES.lottery;
+const isPaused = isEnded || process.env.NEXT_PUBLIC_LOTTERY_PAUSED === "true";
 
 export default function LotteryPage() {
   const router = useRouter();
@@ -179,7 +182,7 @@ export default function LotteryPage() {
               boxShadow: "0 2px 12px rgba(244,114,182,0.2)",
             }}
           >
-            {isPaused ? l.pausedSpeechBubble : l.speechBubble}
+            {isEnded ? t.serviceNotice.endedTitle : isPaused ? l.pausedSpeechBubble : l.speechBubble}
             {/* Tail pointing right toward Toki */}
             <span
               className="absolute top-1/2 -translate-y-1/2 -right-[10px]"
@@ -277,15 +280,17 @@ export default function LotteryPage() {
           >
             {isPaused ? (
               <div className="text-center py-4 px-2 space-y-3">
-                <h2 className="text-xl font-black text-pink-700">
-                  {l.pausedTitle}
+                <h2 className="text-xl font-black text-pink-700" data-testid={isEnded ? "service-notice-ended" : undefined}>
+                  {isEnded ? t.serviceNotice.endedTitle : l.pausedTitle}
                 </h2>
                 <p className="text-sm text-pink-900/80 whitespace-pre-line leading-relaxed">
-                  {l.pausedMessage}
+                  {isEnded ? t.serviceNotice.endedBody : l.pausedMessage}
                 </p>
-                <p className="text-xs text-pink-600/70 pt-1">
-                  {l.pausedNote}
-                </p>
+                {!isEnded && (
+                  <p className="text-xs text-pink-600/70 pt-1">
+                    {l.pausedNote}
+                  </p>
+                )}
               </div>
             ) : (
               <CardNumberInput onSubmit={handleSubmit} loading={loading} />

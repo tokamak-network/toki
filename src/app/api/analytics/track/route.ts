@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { FEATURES } from "@/lib/features";
+import { featureUnavailable } from "@/lib/feature-responses";
 
 // Keep in sync with AnalyticsEvent in src/lib/analytics.ts
 const ALLOWED_EVENTS = new Set([
@@ -27,6 +29,7 @@ function deviceFromUA(ua: string): string {
 const noContent = () => new NextResponse(null, { status: 204 });
 
 export async function POST(req: NextRequest) {
+  if (!FEATURES.analytics) return featureUnavailable("analytics");
   try {
     const ua = req.headers.get("user-agent") || "";
     // Silently drop bots/crawlers so they don't inflate visitor counts.
@@ -52,7 +55,7 @@ export async function POST(req: NextRequest) {
         : null;
     const path = typeof body.path === "string" ? body.path.slice(0, 512) : null;
     const referrer = typeof body.referrer === "string" ? body.referrer.slice(0, 512) : null;
-    const country = req.headers.get("x-vercel-ip-country");
+    const country = req.headers.get("cf-ipcountry") || req.headers.get("x-vercel-ip-country");
     const meta =
       body.meta && typeof body.meta === "object" && !Array.isArray(body.meta)
         ? (body.meta as Record<string, unknown>)

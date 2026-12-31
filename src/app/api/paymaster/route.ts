@@ -11,12 +11,14 @@ import {
 import { privateKeyToAccount } from "viem/accounts";
 import { CONTRACTS } from "@/constants/contracts";
 import { chain, rpcUrl } from "@/lib/chain";
+import { FEATURES } from "@/lib/features";
+import { featureEnded } from "@/lib/feature-responses";
 
 // ─── Config ──────────────────────────────────────────────────────
 const TON_PAYMASTER = CONTRACTS.TON_PAYMASTER as Address;
 
 const GUARANTOR_KEY = process.env.GUARANTOR_PRIVATE_KEY;
-if (!GUARANTOR_KEY) {
+if (!GUARANTOR_KEY && FEATURES.gasSponsorship) {
   console.warn("[Paymaster API] GUARANTOR_PRIVATE_KEY not set — Mode 0x01 will fail");
 }
 
@@ -197,6 +199,7 @@ function estimateMaxCost(userOp: Record<string, string | undefined>): bigint {
 
 // ─── API Handler ─────────────────────────────────────────────────
 export async function POST(request: NextRequest) {
+  if (!FEATURES.gasSponsorship) return featureEnded("gasSponsorship");
   try {
     const body = await request.json();
     const { method, id, params } = body;

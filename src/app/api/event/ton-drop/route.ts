@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { FEATURES } from "@/lib/features";
+import { featureEnded } from "@/lib/feature-responses";
 
 // ─── Rate limiting (in-memory, per-process) ──────────────────────────
 const dropLog = new Map<string, number>(); // address → timestamp
@@ -13,6 +15,7 @@ function randomTonAmount(): string {
 }
 
 export async function POST(request: NextRequest) {
+  if (!FEATURES.tonDrop) return featureEnded("tonDrop");
   try {
     const { address } = await request.json();
 

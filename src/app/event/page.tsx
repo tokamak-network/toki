@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useTranslation } from "@/components/providers/LanguageProvider";
 import EventPoster from "@/components/event/EventPoster";
+import ServiceNotice from "@/components/common/ServiceNotice";
+import { FEATURES } from "@/lib/features";
 
 export default function EventPage() {
   const { t } = useTranslation();
@@ -164,6 +166,13 @@ export default function EventPage() {
         <p className="text-center text-[12px] text-pink-600/50 font-semibold mt-1 mb-6">
           {e.eventBonus}
         </p>
+
+        {/* The offline event (TON drop + lottery) has ended — src/lib/features.ts */}
+        {!FEATURES.tonDrop && !FEATURES.lottery && (
+          <div className="w-full flex justify-center mb-6">
+            <ServiceNotice kind="ended" variant="inline" tone="light" />
+          </div>
+        )}
 
         {/* Event poster */}
         <EventPoster />

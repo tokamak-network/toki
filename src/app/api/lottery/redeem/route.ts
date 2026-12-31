@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { PRIZE_TIERS, type PrizeTier } from "@/constants/lottery";
+import { FEATURES } from "@/lib/features";
+import { featureEnded } from "@/lib/feature-responses";
 
 /**
  * GET /api/lottery/redeem?card=TK01-XXXXXX
  * Fetch card info for the bar-staff redeem page.
  */
 export async function GET(request: NextRequest) {
+  if (!FEATURES.lottery) return featureEnded("lottery");
   const cardNumber = request.nextUrl.searchParams.get("card");
 
   if (!cardNumber) {
@@ -52,6 +55,7 @@ export async function GET(request: NextRequest) {
  * Mark discount as used (bar staff presses "사용하기").
  */
 export async function POST(request: NextRequest) {
+  if (!FEATURES.lottery) return featureEnded("lottery");
   try {
     const { cardNumber, pin } = await request.json();
 
