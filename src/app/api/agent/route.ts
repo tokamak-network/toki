@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyPrivyUser, isPrivyServerConfigured } from "@/lib/privyServer";
 import { getDecryptedKey } from "@/lib/aiKeyStore";
+import { FEATURES } from "@/lib/features";
+import { featureUnavailable } from "@/lib/feature-responses";
 
 // Agent Workspace proxy (Stage 2). The user's AI Access key is resolved
 // server-side from their encrypted vault (keyed by the verified Privy user) — the
@@ -18,6 +20,7 @@ interface InMessage {
 }
 
 export async function POST(req: NextRequest) {
+  if (!FEATURES.aiAccess) return featureUnavailable("aiAccess");
   try {
     if (!isPrivyServerConfigured) {
       return NextResponse.json({ error: "Auth not configured" }, { status: 503 });

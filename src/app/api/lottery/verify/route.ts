@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { FEATURES } from "@/lib/features";
+import { featureEnded } from "@/lib/feature-responses";
 
 export async function POST(request: NextRequest) {
+  if (!FEATURES.lottery) return featureEnded("lottery");
   try {
     const { cardNumber, barStaffPin } = await request.json();
 

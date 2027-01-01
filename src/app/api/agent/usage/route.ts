@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyPrivyUser, isPrivyServerConfigured } from "@/lib/privyServer";
 import { getDecryptedKey } from "@/lib/aiKeyStore";
+import { FEATURES } from "@/lib/features";
+import { featureUnavailable } from "@/lib/feature-responses";
 
 // AI Access key usage proxy (Stage 2). Resolves the user's key server-side from
 // their encrypted vault (verified Privy user) and reads the LiteLLM /key/info
@@ -8,6 +10,7 @@ import { getDecryptedKey } from "@/lib/aiKeyStore";
 const LLM_URL = process.env.AI_ACCESS_LLM_URL ?? "https://api2.ai.tokamak.network";
 
 export async function POST(req: NextRequest) {
+  if (!FEATURES.aiAccess) return featureUnavailable("aiAccess");
   try {
     if (!isPrivyServerConfigured) {
       return NextResponse.json({ error: "Auth not configured", reason: "unconfigured" }, { status: 503 });

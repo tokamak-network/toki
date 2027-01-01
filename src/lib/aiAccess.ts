@@ -8,6 +8,7 @@
 import { createSiweMessage } from "viem/siwe";
 import { getAddress } from "viem";
 import { isTestnet } from "@/lib/chain";
+import { FEATURES } from "@/lib/features";
 
 export const MIN_TON_AI_ACCESS = 100;
 
@@ -66,6 +67,12 @@ export class AiAccessError extends Error {
   }
 }
 
+/** AI Access is switched off (src/lib/features.ts): fail fast, no network call. */
+export const isAiAccessEnabled = FEATURES.aiAccess;
+function unavailable(): AiAccessError {
+  return new AiAccessError("This feature is not available right now.", 503, "unavailable");
+}
+
 async function asError(res: Response): Promise<AiAccessError> {
   let msg = `HTTP ${res.status}`;
   try {
@@ -92,6 +99,7 @@ export async function issueAiAccessKey(
   address: string,
   onPhase?: (phase: "signing" | "issuing") => void,
 ): Promise<IssueResult> {
+  if (!FEATURES.aiAccess) throw unavailable();
   if (!AI_ACCESS_BASE) throw new AiAccessError("AI Access not configured", 0);
   const account = getAddress(address);
   const endpoint = `${AI_ACCESS_BASE}/api/keys/issue-delegated`;
@@ -180,6 +188,7 @@ export async function storeAiKey(
   expiresAt: string,
   address?: string,
 ): Promise<void> {
+  if (!FEATURES.aiAccess) throw unavailable();
   const res = await fetch("/api/aikey", {
     method: "POST",
     headers: authHeaders(token),
@@ -193,6 +202,7 @@ export async function storeAiKey(
 
 /** Whether the user has a stored key (+ masked metadata). Never returns plaintext. */
 export async function getAiKeyStatus(token: string): Promise<KeyStatus> {
+  if (!FEATURES.aiAccess) return { hasKey: false, lastFour: null, expiresAt: null };
   const res = await fetch("/api/aikey", { headers: authHeaders(token) });
   if (!res.ok) return { hasKey: false, lastFour: null, expiresAt: null };
   return (await res.json()) as KeyStatus;
@@ -200,6 +210,7 @@ export async function getAiKeyStatus(token: string): Promise<KeyStatus> {
 
 /** Explicitly decrypt + return the plaintext key (for copy / tool export). */
 export async function revealAiKey(token: string): Promise<string | null> {
+  if (!FEATURES.aiAccess) return null;
   const res = await fetch("/api/aikey?reveal=1", { headers: authHeaders(token) });
   if (!res.ok) return null;
   const body = (await res.json()) as { key: string | null };
@@ -208,6 +219,7 @@ export async function revealAiKey(token: string): Promise<string | null> {
 
 /** Delete the stored key. */
 export async function clearAiKeyServer(token: string): Promise<void> {
+  if (!FEATURES.aiAccess) return;
   await fetch("/api/aikey", { method: "DELETE", headers: authHeaders(token) }).catch(() => {});
 }
 
@@ -223,6 +235,7 @@ export async function agentChat(
   messages: AgentMessage[],
   opts?: { system?: string; model?: string },
 ): Promise<string> {
+  if (!FEATURES.aiAccess) throw unavailable();
   const res = await fetch("/api/agent", {
     method: "POST",
     headers: authHeaders(token),
@@ -253,6 +266,7 @@ export interface KeyUsage {
 
 /** Read the user's key budget/usage via toki's proxy (server resolves the key). */
 export async function getKeyUsage(token: string): Promise<KeyUsage> {
+  if (!FEATURES.aiAccess) throw unavailable();
   const res = await fetch("/api/agent/usage", {
     method: "POST",
     headers: authHeaders(token),

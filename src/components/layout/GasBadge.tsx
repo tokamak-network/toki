@@ -3,6 +3,7 @@
 import { usePrivy, useWallets } from "@privy-io/react-auth";
 import { useTranslation } from "@/components/providers/LanguageProvider";
 import { chain } from "@/lib/chain";
+import { FEATURES } from "@/lib/features";
 
 /**
  * Header indicator: shows whether the active connection can use the TON
@@ -25,8 +26,8 @@ export default function GasBadge() {
   const primary = (hasLinkedExternal && external) || embedded;
   if (!primary) return null;
 
-  // Embedded (Privy) → gasless via TON paymaster
-  if (primary.walletClientType === "privy") {
+  // Embedded (Privy) → gasless via TON paymaster (only while sponsorship is on)
+  if (primary.walletClientType === "privy" && FEATURES.gasSponsorship) {
     return (
       <span
         title={t.gas.gaslessHint}
@@ -42,10 +43,10 @@ export default function GasBadge() {
   return (
     <span className="hidden sm:inline-flex items-center gap-1.5">
       <span
-        title={t.gas.selfGasHint}
+        title={FEATURES.gasSponsorship ? t.gas.selfGasHint : t.gasSelf.hint}
         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-accent-amber/15 border border-accent-amber/30 text-[11px] font-semibold text-accent-amber"
       >
-        {t.gas.selfGas}
+        {FEATURES.gasSponsorship ? t.gas.selfGas : t.gasSelf.label}
       </span>
       {wrongNetwork && (
         <button

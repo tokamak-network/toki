@@ -5,10 +5,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyPrivyUser, isPrivyServerConfigured } from "@/lib/privyServer";
 import { syncAndRank, isLeaderboardConfigured } from "@/lib/leaderboard";
+import { FEATURES } from "@/lib/features";
+import { featureUnavailable } from "@/lib/feature-responses";
 
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
+  if (!FEATURES.profileRank) return featureUnavailable("profileRank");
   if (!isPrivyServerConfigured || !isLeaderboardConfigured) {
     return NextResponse.json({ rank: null });
   }

@@ -95,6 +95,8 @@ The `/dashboard` lobby is a gacha-style hub — every Tokamak service is a tile,
 
 ### Gasless Staking (EIP-7702)
 
+> **Currently switched off.** Gas sponsorship has ended; staking uses the user's own wallet and gas is paid in ETH. See [Feature switches](#feature-switches).
+
 - **TON Paymaster** — Gas fees paid in TON, no ETH needed
 - **Session Key Delegation** — Sign once, stake gaslessly for 7 days
 - **Auto WTON Wrapping** — TON → WTON conversion handled automatically
@@ -280,8 +282,8 @@ Copy the example env and fill in your keys:
 cp .env.local.example .env.local
 ```
 
-Core: `NEXT_PUBLIC_PRIVY_APP_ID` (Privy), `NEXT_PUBLIC_RPC_URL` (Alchemy/Infura), `NEXT_PUBLIC_PIMLICO_API_KEY` (bundler), `NEXT_PUBLIC_NETWORK` (`mainnet` | `sepolia`).
-For AI Access + analytics (server-side): `PRIVY_APP_SECRET`, `AI_KEY_ENC_SECRET`, and the Supabase keys.
+Core: `NEXT_PUBLIC_PRIVY_APP_ID` (Privy), `NEXT_PUBLIC_ALCHEMY_API_KEY` (RPC), `NEXT_PUBLIC_GRAPH_API_KEY` (subgraph), `NEXT_PUBLIC_NETWORK` (`mainnet` | `sepolia`).
+Server-side secrets are only needed for features that are currently switched off — see [Environment variables](#environment-variables).
 
 <table><tr>
 <td width="60"><img src="public/characters/toki-pointing.png" width="60"/></td>
@@ -295,6 +297,76 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+### Deploying to Cloudflare Workers
+
+The site is built for Cloudflare Workers with [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare) (Next.js 15). Node.js **22.12+** is required for the build (`.nvmrc`).
+
+```bash
+npm run cf:build      # next build + OpenNext bundle → .open-next/
+npm run cf:preview    # build + run locally in workerd (wrangler dev)
+npm run cf:upload     # build + upload a new version (preview URL, not promoted)
+npm run cf:deploy     # build + deploy to <name>.workers.dev
+```
+
+`wrangler.jsonc` deploys to the `workers.dev` URL only. The production hostname is attached separately in the Cloudflare dashboard (Workers → Settings → Domains & Routes) at cut-over time. `npm run build` (plain `next build`) still works for Vercel during the transition.
+
+Checks:
+
+```bash
+npm run test:calldata                                  # staking tx payloads == pre-migration golden
+BASE_URL=http://localhost:8787 npm run test:smoke      # local server only (sends POSTs)
+```
+
+#### Feature switches
+
+`src/lib/features.ts` is the single switch board. Switched-off code stays in the tree and can be revived by flipping the flag and restoring its env vars.
+
+| Feature | Status | API answer | UI |
+|---|---|---|---|
+| Gas sponsorship (`/api/paymaster`, smart account, session keys) | ended | 410 | gasless options hidden; user pays gas in ETH |
+| TON drop (`/api/event/ton-drop`) | ended | 410 | "event ended" notice |
+| Lottery (`/api/lottery/*`) | ended | 410 | "event ended" notice |
+| Admin writes (`/api/admin/services` PUT) | ended | 410 (and admin is blocked, see below) | — |
+| Toki AI chat (`/api/chat`) | unavailable | 503 | scripted replies only, no request sent |
+| AI Access (`/api/aikey`, `/api/agent`, `/api/agent/usage`) | unavailable | 503 | "not available right now" notice |
+| Profile rank (`/api/profile`) | unavailable | 503 | RANK chip hidden |
+| First-party analytics (`/api/analytics/track`) | unavailable | 503 | no events sent (GA4/Clarity unaffected) |
+
+`/admin/*` and `/api/admin/*` are default-deny (404) in `src/middleware.ts`.
+
+#### Environment variables
+
+The Cloudflare deployment needs **no secrets**. Everything it uses is a public `NEXT_PUBLIC_*` value that is inlined into the browser bundle at **build time**, so it must be present in the build environment (shell or `.env.production.local`), not as a Worker runtime variable.
+
+**Public (build-time) — used now**
+
+| Name | Required | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_PRIVY_APP_ID` | yes | Privy login / embedded wallet |
+| `NEXT_PUBLIC_ALCHEMY_API_KEY` | recommended | Ethereum RPC (falls back to a public keyless RPC) |
+| `NEXT_PUBLIC_GRAPH_API_KEY` | recommended | The Graph staking subgraph (operator stats) |
+| `NEXT_PUBLIC_NETWORK` | no | `sepolia` for testnet; default mainnet |
+| `NEXT_PUBLIC_SITE_URL` | no | canonical URL (default `https://toki.tokamak.network`) |
+| `NEXT_PUBLIC_GA_ID` | no | Google Analytics 4 |
+| `NEXT_PUBLIC_CLARITY_ID` | no | Microsoft Clarity |
+
+**Not needed while the features above are switched off** (do not copy them to the new environment):
+
+| Name | Secret? | Used by |
+|---|---|---|
+| `GUARANTOR_PRIVATE_KEY` | **secret** | gas sponsorship |
+| `EVENT_TREASURY_PRIVATE_KEY` | **secret** | TON drop |
+| `LOTTERY_STAFF_PIN` | **secret** | lottery |
+| `SUPABASE_SERVICE_ROLE_KEY` | **secret** | lottery, AI key vault, rank, analytics, admin |
+| `PRIVY_APP_SECRET` | **secret** | AI key vault, agent, rank |
+| `AI_KEY_ENC_SECRET` | **secret** | AI key vault |
+| `LITELLM_API_KEY` | **secret** | AI chat |
+| `ADMIN_DASHBOARD_TOKEN` | **secret** | admin analytics |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | public | Supabase-backed features |
+| `NEXT_PUBLIC_PIMLICO_API_KEY` | public | ERC-4337 bundler (gas sponsorship) |
+| `NEXT_PUBLIC_AI_ACCESS_NATIVE`, `AI_ACCESS_LLM_URL`, `AI_ACCESS_MODEL`, `LITELLM_API_URL`, `LITELLM_MODEL` | public | AI features |
+| `EVENT_MIN_TON`, `EVENT_MAX_TON`, `NEXT_PUBLIC_LOTTERY_PAUSED` | public | event / lottery |
 
 ---
 

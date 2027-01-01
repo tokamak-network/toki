@@ -1,10 +1,15 @@
 import { Suspense } from "react";
 import Image from "next/image";
+import { FEATURES } from "@/lib/features";
+import LotteryEnded from "@/components/lottery/LotteryEnded";
 import LotteryRedeemContent from "./LotteryRedeemContent";
 
 export const dynamic = "force-dynamic";
 
 export default function LotteryRedeemPage() {
+  // The lottery has ended (src/lib/features.ts) — no card lookups / staff redeem.
+  if (!FEATURES.lottery) return <LotteryEnded />;
+
   return (
     <Suspense
       fallback={

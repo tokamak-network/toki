@@ -1,5 +1,6 @@
 "use client";
 
+import { FEATURES } from "@/lib/features";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePrivy } from "@privy-io/react-auth";
@@ -62,6 +63,8 @@ export default function ProfileView({ preview = false }: { preview?: boolean }) 
       return;
     }
     if (!ready || !authenticated) return;
+    // Leaderboard is switched off (src/lib/features.ts) — card renders without RANK.
+    if (!FEATURES.profileRank) return;
     let cancelled = false;
     (async () => {
       try {

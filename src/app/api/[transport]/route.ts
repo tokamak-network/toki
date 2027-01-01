@@ -1,6 +1,6 @@
 // Hosted Remote MCP endpoint (Streamable HTTP) — Toki Agent Gateway, M0 read-only.
 // Mounted on the dynamic [transport] segment so mcp-handler serves:
-//   POST/GET /api/mcp   (Streamable HTTP)   ·   /api/sse (legacy SSE)
+//   POST/GET /api/mcp   (Streamable HTTP)   ·   /api/sse (legacy SSE, disabled)
 // Static sibling routes (/api/agent, /api/aikey, ...) take precedence, so this
 // only ever handles the "mcp"/"sse" transports. No auth on read-only tools.
 // Connect from any MCP client:  claude mcp add --transport http toki https://toki.tokamak.network/api/mcp
@@ -87,7 +87,9 @@ const handler = createMcpHandler(
     );
   },
   {},
-  { basePath: "/api" },
+  // Legacy SSE transport needs a shared Redis across instances; only the
+  // stateless Streamable HTTP transport (/api/mcp) is served.
+  { basePath: "/api", disableSse: true },
 );
 
 // Best-effort per-IP rate limit (in-memory; resets per serverless cold start) so an
@@ -96,7 +98,10 @@ const RL_WINDOW_MS = 60_000;
 const RL_MAX = 30;
 const rlHits = new Map<string, { count: number; reset: number }>();
 function allow(request: Request): boolean {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  const ip =
+    request.headers.get("cf-connecting-ip") ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "anon";
   const now = Date.now();
   const e = rlHits.get(ip);
   if (!e || now > e.reset) {

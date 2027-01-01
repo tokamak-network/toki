@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyPrivyUser, isPrivyServerConfigured } from "@/lib/privyServer";
 import { isEncryptionConfigured } from "@/lib/crypto";
 import { storeKey, getStatus, getDecryptedKey, deleteKey } from "@/lib/aiKeyStore";
+import { FEATURES } from "@/lib/features";
+import { featureUnavailable } from "@/lib/feature-responses";
 
 // Stage 2 server-side key vault. The AI Access key is stored encrypted at rest,
 // keyed by the authenticated Privy user — it no longer lives in the browser.
@@ -18,6 +20,7 @@ function configError(): NextResponse | null {
 }
 
 export async function POST(req: NextRequest) {
+  if (!FEATURES.aiAccess) return featureUnavailable("aiAccess");
   const cfg = configError();
   if (cfg) return cfg;
   const userId = await verifyPrivyUser(req);
@@ -35,6 +38,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  if (!FEATURES.aiAccess) return featureUnavailable("aiAccess");
   if (!isPrivyServerConfigured)
     return NextResponse.json({ hasKey: false, lastFour: null, expiresAt: null }, { status: 200 });
   const userId = await verifyPrivyUser(req);
@@ -52,6 +56,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  if (!FEATURES.aiAccess) return featureUnavailable("aiAccess");
   const cfg = configError();
   if (cfg) return cfg;
   const userId = await verifyPrivyUser(req);

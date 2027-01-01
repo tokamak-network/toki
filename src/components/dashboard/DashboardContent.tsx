@@ -9,6 +9,7 @@ import CardCollection from "./CardCollection";
 import StakingSummaryCard from "./StakingSummaryCard";
 import AppLauncher from "./AppLauncher";
 import AiAccessCard from "./AiAccessCard";
+import { FEATURES } from "@/lib/features";
 import ReceiveModal from "./ReceiveModal";
 import { useEip7702 } from "@/hooks/useEip7702";
 import { useStakingSubgraph } from "@/hooks/useStakingSubgraph";
@@ -509,7 +510,8 @@ export default function DashboardContent() {
           <AppLauncher />
 
           {/* AI Access (stake TON → unlock the Tokamak AI server) */}
-          <AiAccessCard stakedTon={stakedNum} loading={loading} />
+          {/* AI Access is switched off (src/lib/features.ts) */}
+          {FEATURES.aiAccess && <AiAccessCard stakedTon={stakedNum} loading={loading} />}
 
           {/* Card Collection */}
           <CardCollection />

@@ -9,7 +9,7 @@ export const chain = isTestnet ? sepolia : mainnet;
 // RPC: explicit TOKI_RPC_URL wins; otherwise a public fallback (rate-limited).
 const fallbackRpc = isTestnet
   ? "https://ethereum-sepolia-rpc.publicnode.com"
-  : "https://eth.llamarpc.com";
+  : "https://ethereum-rpc.publicnode.com"; // keyless fallback (eth.llamarpc.com stopped responding)
 export const rpcUrl = process.env.TOKI_RPC_URL || fallbackRpc;
 
 export const publicClient = createPublicClient({

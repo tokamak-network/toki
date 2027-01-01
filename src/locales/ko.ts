@@ -23,7 +23,7 @@ const ko = {
     googleBadge: "초보자 추천",
     walletBadge: "지갑이 익숙하다면",
     googleTitle: "구글로 시작",
-    googleDesc: "3초 · 지갑 자동 생성 · 가스리스",
+    googleDesc: "3초 · 지갑 자동 생성 · 가스비는 ETH",
     walletTitle: "지갑 연결",
     walletDesc: "MetaMask 등 · 내 ETH로 가스",
     close: "닫기",
@@ -67,13 +67,13 @@ const ko = {
     title1: "안녕, 나는 토키!",
     title2: "TON 스테이킹,",
     title3: "쉽게 시작하세요.",
-    subtitle1: "MetaMask 불필요. ETH 가스비 없음.",
+    subtitle1: "MetaMask 없이 시작. 가스비는 ETH로 내요.",
     subtitle2: "연결하고 TON을 스테이킹하세요.",
     apr: "연이율",
     steps: "3단계",
     stepsDesc: "스테이킹",
     tonOnly: "TON만",
-    tonOnlyDesc: "ETH 불필요",
+    tonOnlyDesc: "가스비용 ETH 소량 필요",
     startStaking: "스테이킹 시작",
     learnMore: "자세히 보기",
     stakingQuest: "스테이킹 퀘스트 가이드",
@@ -110,7 +110,7 @@ const ko = {
     step3Highlight: "스테이킹 시작",
     step3Bullet1: "래핑 자동 처리",
     step3Bullet2: "오퍼레이터 자동 선택",
-    step3Bullet3: "가스비는 TON으로 — ETH 불필요",
+    step3Bullet3: "가스비는 지갑의 ETH로 내요",
     step3Cta: "스테이킹 시작하기",
   },
   whyToki: {
@@ -147,7 +147,7 @@ const ko = {
     q1: "TON 시뇨리지 스테이킹이란?",
     a1: "토카막 네트워크는 이더리움 블록당 3.92 WTON을 스테이커에게 분배합니다. 오퍼레이터를 통해 TON을 스테이킹하면 이 시뇨리지의 일부를 받을 수 있습니다. 현재 연이율은 약 {apr}%이며, 보상은 자동 복리됩니다.",
     q2: "가스비로 ETH가 필요한가요?",
-    a2: "아닙니다. 토키는 EIP-7702와 커스텀 Paymaster를 사용하여 모든 가스비를 TON으로 지불합니다. 소량의 TON(보통 1-2 TON)이 가스비로 차감됩니다.",
+    a2: "네, 조금 필요합니다. TON으로 가스비를 내는 기능(가스리스)은 종료되어, 네트워크 수수료는 지갑의 ETH로 냅니다. 스테이킹 전에 ETH를 조금 넣어 두세요.",
     q3: "업비트에서 TON을 어떻게 보내나요?",
     a3: "가입 후 토키가 개인 지갑 주소를 제공합니다. 업비트(MY > 개인지갑 주소 관리)에서 이 주소를 등록한 후 TON을 출금하세요. 각 거래소별 단계별 가이드를 제공합니다.",
     q4: "제 TON은 안전한가요?",
@@ -230,7 +230,7 @@ const ko = {
     summarySafe: "내 TON은 안전하게",
     summarySafeDesc: "스마트 컨트랙트가 보관",
     summaryEasy: "3단계면 시작",
-    summaryEasyDesc: "ETH 불필요, 복잡한 것도 없음",
+    summaryEasyDesc: "클릭 몇 번이면 끝, 복잡한 것도 없음",
     summaryTokiReaction: "어때, 꽤 괜찮지?",
     comboTitle: "내 TON을 스테이킹하면?",
     comboSubtitle: "거래소에 그냥 두는 대신",
@@ -1098,7 +1098,7 @@ const ko = {
     gasExplainBody1:
       "가스비는 블록체인에서 거래를 처리하는 데 드는 수수료야. 택배비 같은 거라고 생각하면 돼!",
     gasExplainBody2:
-      "이더리움에서는 ETH라는 코인이 필요한데, 토키는 Gasless 시스템으로 TON만으로 가스비를 낼 수 있어. ETH 없어도 OK!",
+      "이더리움에서는 가스비를 ETH라는 코인으로 내. 그래서 스테이킹 전에 지갑에 ETH를 조금 넣어 둬야 해!",
     gasExplainBody3:
       "표시된 금액은 예상치야. 실제 수수료는 보통 더 적고, 스테이킹 후에 자동으로 차감돼!",
     // Step 2: Amount
@@ -1275,6 +1275,19 @@ const ko = {
     pausedTitle: "이벤트 일시 정지",
     pausedMessage: "토키 복권이 잠시 멈춰 있어요.\n곧 다시 돌아올게요!",
     pausedNote: "카드는 그대로 유효해요. 재개되면 알려드릴게요.",
+  },
+  serviceNotice: {
+    endedTitle: "종료된 이벤트예요",
+    endedBody: "참여해 주셔서 감사합니다! 이 기능은 더 이상 제공되지 않아요.",
+    unavailableTitle: "지금은 쓸 수 없어요",
+    unavailableBody: "이 기능은 잠시 멈춰 있어요. 스테이킹과 지갑은 그대로 쓸 수 있어요.",
+    aiChatReply: "지금은 AI 대화가 쉬고 있어서 자유롭게 이야기할 수 없어. 대신 메뉴 버튼으로 스테이킹이나 지갑은 도와줄 수 있어!",
+    backHome: "홈으로",
+    goStaking: "스테이킹하러 가기",
+  },
+  gasSelf: {
+    label: "가스비 ETH",
+    hint: "네트워크 수수료는 지갑의 ETH로 냅니다",
   },
 } as const;
 

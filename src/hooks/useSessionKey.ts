@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { FEATURES } from "@/lib/features";
 import {
   generatePrivateKey,
   privateKeyToAccount,
@@ -196,6 +197,9 @@ export function useSessionKey(
   // Load existing session key + delegation from localStorage on mount
   // Also check if EOA is already upgraded to smart account
   useEffect(() => {
+    // Session-key delegation relies on paymaster gas sponsorship, which is
+    // switched off (src/lib/features.ts) — never report a delegation as ready.
+    if (!FEATURES.gasSponsorship) return;
     if (initRef.current || !userAddress) return;
     initRef.current = true;
 

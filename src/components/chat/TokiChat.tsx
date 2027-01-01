@@ -21,6 +21,7 @@ import { useChatStakingFlow, type FlowMessage } from "@/hooks/useChatStakingFlow
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { useEip7702 } from "@/hooks/useEip7702";
 import { useSessionKey } from "@/hooks/useSessionKey";
+import { FEATURES } from "@/lib/features";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { formatUnits } from "viem";
 import { publicClient } from "@/lib/chain";
@@ -659,7 +660,7 @@ function ChatWindow({
   });
 
   // ── Chat action handler (for inline buttons)
-  const handleChatActionRef = useRef<(actionId: string, params?: Record<string, string>) => void>();
+  const handleChatActionRef = useRef<((actionId: string, params?: Record<string, string>) => void) | undefined>(undefined);
   handleChatActionRef.current = async (actionId: string, params?: Record<string, string>) => {
     switch (actionId) {
       case "privy-login":
@@ -733,7 +734,7 @@ function ChatWindow({
   }, []);
 
   // ── handleFreeText via ref (avoids stale closure)
-  const handleFreeTextRef = useRef<(input: string) => Promise<void>>();
+  const handleFreeTextRef = useRef<((input: string) => Promise<void>) | undefined>(undefined);
   handleFreeTextRef.current = async (input: string) => {
     // Transition to chat on first interaction
     if (mode === "vn") transitionToChat();
@@ -798,7 +799,11 @@ function ChatWindow({
       }
     }
 
-    // 3) AI
+    // 3) AI — switched off (src/lib/features.ts): answer locally, no request.
+    if (!FEATURES.aiChat) {
+      addTokiMessage(t.serviceNotice.aiChatReply, "shy", MAINTENANCE_CHOICES);
+      return;
+    }
     setAiLoading(true);
     try {
       const res = await fetch("/api/chat", {

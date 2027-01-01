@@ -1,5 +1,6 @@
 "use client";
 
+import { FEATURES } from "@/lib/features";
 import { useState, useEffect, useRef } from "react";
 import { usePrivy } from "@privy-io/react-auth";
 import { useTranslation } from "@/components/providers/LanguageProvider";
@@ -81,6 +82,11 @@ export default function EventFlow() {
   }, [state]);
 
   const handleTonDrop = async () => {
+    // TON drop has ended (src/lib/features.ts) — don't call the API.
+    if (!FEATURES.tonDrop) {
+      setError(locale === "ko" ? "종료된 이벤트예요." : "This event has ended.");
+      return;
+    }
     setState("ton_drop");
     try {
       const walletAddress = user?.wallet?.address;

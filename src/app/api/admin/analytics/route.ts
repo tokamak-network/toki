@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { supabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabase-admin";
+import { featureUnavailable } from "@/lib/feature-responses";
 
 // KPI targets for the dashboard's goal progress.
 const GOALS = { mau: 1000, wallets: 100, dau: 10 };
@@ -51,6 +52,7 @@ async function fetchWindow(sinceIso: string): Promise<{ rows: EventRow[]; capped
 }
 
 export async function GET(req: NextRequest) {
+  if (!isSupabaseAdminConfigured) return featureUnavailable("adminAnalytics");
   const token = process.env.ADMIN_DASHBOARD_TOKEN;
   if (!token) {
     return NextResponse.json(

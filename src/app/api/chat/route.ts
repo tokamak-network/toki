@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { FEATURES } from "@/lib/features";
+import { featureUnavailable } from "@/lib/feature-responses";
 
 const LITELLM_API_URL = process.env.LITELLM_API_URL ?? "https://api.ai.tokamak.network";
 const LITELLM_API_KEY = process.env.LITELLM_API_KEY ?? "";
@@ -112,6 +114,7 @@ function parseMoodFromResponse(text: string): { cleanText: string; mood: string 
 }
 
 export async function POST(request: NextRequest) {
+  if (!FEATURES.aiChat) return featureUnavailable("aiChat");
   try {
     const { message, locale, userContext } = await request.json();
 

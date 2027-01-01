@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { PRIZE_TIERS, type PrizeTier } from "@/constants/lottery";
 import crypto from "crypto";
+import { FEATURES } from "@/lib/features";
+import { featureEnded } from "@/lib/feature-responses";
 
 function generateCardNumber(campaignPrefix: string): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // No 0/O/1/I confusion
@@ -24,6 +26,7 @@ function randomTier(): PrizeTier {
 }
 
 export async function POST(request: NextRequest) {
+  if (!FEATURES.lottery) return featureEnded("lottery");
   try {
     const { cardNumber, userId, missionType, proof } = await request.json();
 

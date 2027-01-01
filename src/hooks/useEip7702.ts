@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { FEATURES } from "@/lib/features";
 import { usePrivy, useWallets } from "@privy-io/react-auth";
 import { toViemAccount } from "@privy-io/react-auth";
 import {
@@ -252,6 +253,10 @@ export function useEip7702() {
 
   // ─── Path A: Privy Embedded Wallet ───
   useEffect(() => {
+    // Gas sponsorship is switched off (src/lib/features.ts): no smart account is
+    // set up, so every caller falls back to the plain wallet path where the user
+    // pays gas in ETH. The transaction payloads themselves are unchanged.
+    if (!FEATURES.gasSponsorship) return;
     if (!embeddedWallet || !pimlicoUrl || embeddedInitRef.current || metamaskWallet)
       return;
 
@@ -370,6 +375,7 @@ export function useEip7702() {
   //   - If supported: uses ERC-7677 paymaster for gasless transactions
   //   - If not: gas is paid in ETH by the user
   useEffect(() => {
+    if (!FEATURES.gasSponsorship) return; // see Path A
     if (!metamaskWallet || externalInitRef.current) return;
 
     let cancelled = false;
